@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Specification-Title: epicartifice
+Specification-Vendor: FranWDev
+Specification-Version: 1
+Implementation-Title: EpicArtifice
+Implementation-Version: 1.0.0
+Implementation-Vendor: FranWDev
+MixinConfigs: epicartifice.mixins.json

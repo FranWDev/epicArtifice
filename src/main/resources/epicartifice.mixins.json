@@ -1,0 +1,28 @@
+{
+  "required": true,
+  "plugin": "com.franwdev.epicartifice.mixins.EpicArtificeMixinPlugin",
+  "minVersion": "0.8",
+  "package": "com.franwdev.epicartifice.mixins.iaa",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CapabilityItemMixin",
+    "AnimatedAttackGoalMixin",
+    "MeleeAttackGoalMixin"
+  ],
+  "client": [
+    "ControlEngineMixin",
+    "LocalPlayerPatchMixin",
+    "DiscreteInputActionTriggerMixin",
+    "LocalPlayerSwingMixin",
+    "SkillContainerMixin",
+    "RenderEngineMixin",
+    "ItemInHandRendererAccessor",
+    "EpicFightCameraAPIMixin",
+    "ItemInHandLayerEntityTrackerMixin",
+    "RenderItemBaseEntityTrackerMixin"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
