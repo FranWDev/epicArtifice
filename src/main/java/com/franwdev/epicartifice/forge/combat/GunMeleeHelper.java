@@ -48,20 +48,26 @@ public class GunMeleeHelper {
     }
 
     public static Collider getDynamicCollider(LivingEntity entity, ItemStack heldItem) {
-        float reach = getEffectiveMeleeReach(entity, heldItem);
-        int key = Math.round(reach * 10.0F);
-        return COLLIDER_CACHE.computeIfAbsent(key, k -> createColliderForReach(k / 10.0F));
+        boolean isRifle = heldItem.getItem() instanceof GunItem gunItem
+                && gunItem.getGun().armPoseKind() == ArmPoseKind.RIFLE;
+        boolean hasBayonet = KineticWeapon.has(heldItem);
+        int key = (isRifle ? 2 : 0) + (hasBayonet ? 1 : 0);
+        return COLLIDER_CACHE.computeIfAbsent(key, k -> createColliderForWeapon((k & 2) != 0, (k & 1) != 0));
     }
 
-    private static Collider createColliderForReach(float reach) {
-        double clampedReach = Math.max(1.5D, Math.min(6.0D, reach));
-        double deltaReach = clampedReach - 2.0D;
-        double sizeX = 0.35D + Math.min(0.15D, deltaReach * 0.04D);
-        double sizeY = 0.40D + (deltaReach * 0.25D);
-        double sizeZ = 0.35D + Math.min(0.15D, deltaReach * 0.04D);
-        double centerY = -0.32D - (deltaReach * 0.28D);
+    private static Collider createColliderForWeapon(boolean isRifle, boolean hasBayonet) {
+        double sizeXZ = isRifle ? 0.40D : 0.35D;
+        double sizeY;
+        double centerY;
+        if (isRifle) {
+            sizeY = hasBayonet ? 0.80D : 0.55D;
+            centerY = hasBayonet ? -0.70D : -0.45D;
+        } else {
+            sizeY = hasBayonet ? 0.60D : 0.40D;
+            centerY = hasBayonet ? -0.50D : -0.30D;
+        }
 
-        return new MultiOBBCollider(3, sizeX, sizeY, sizeZ, 0.0D, centerY, 0.0D);
+        return new MultiOBBCollider(3, sizeXZ, sizeY, sizeXZ, 0.0D, centerY, 0.0D);
     }
 
     public static boolean applyMeleeHit(ServerPlayer player, LivingEntity target, ItemStack heldItem, GunItem gunItem) {

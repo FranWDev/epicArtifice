@@ -10,11 +10,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.AnimationPlayer;
 import yesman.epicfight.api.animation.Joint;
+import yesman.epicfight.api.animation.JointTransform;
 import yesman.epicfight.api.animation.LivingMotion;
 import yesman.epicfight.api.animation.LivingMotions;
+import yesman.epicfight.api.animation.Pose;
 import yesman.epicfight.api.animation.property.AnimationProperty.StaticAnimationProperty;
 import yesman.epicfight.api.animation.types.AttackAnimation;
 import yesman.epicfight.api.animation.types.ComboAttackAnimation;
@@ -25,12 +28,15 @@ import yesman.epicfight.api.asset.AssetAccessor;
 import yesman.epicfight.api.client.animation.ClientAnimator;
 import yesman.epicfight.api.collider.Collider;
 import yesman.epicfight.api.model.Armature;
+import yesman.epicfight.api.utils.math.Vec3f;
 import yesman.epicfight.api.utils.side.ClientOnly;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
 public class GunMeleeAnimation extends ComboAttackAnimation {
 
+    private static final Quaternionf NEUTRAL_TOOL_ROTATION = new Quaternionf(0.0F, 0.0F, 0.0F, 1.0F);
     protected final Joint joint;
+    private final boolean lockToolRotation;
 
     public GunMeleeAnimation(
         float transitionTime,
@@ -43,13 +49,41 @@ public class GunMeleeAnimation extends ComboAttackAnimation {
         String clipPath,
         AssetAccessor<? extends Armature> armature
     ) {
+        this(transitionTime, preDelay, contact, recovery, collider, joint, accessor, clipPath, armature, false);
+    }
+
+    public GunMeleeAnimation(
+        float transitionTime,
+        float preDelay,
+        float contact,
+        float recovery,
+        Collider collider,
+        Joint joint,
+        AnimationAccessor<? extends GunMeleeAnimation> accessor,
+        String clipPath,
+        AssetAccessor<? extends Armature> armature,
+        boolean lockToolRotation
+    ) {
         super(transitionTime, preDelay, contact, recovery, collider, joint, accessor, armature);
         this.joint = joint;
+        this.lockToolRotation = lockToolRotation;
         this.resourceLocation = ResourceLocation.fromNamespaceAndPath("epicfight", "animmodels/animations/" + clipPath + ".json");
         this.addProperty(
             StaticAnimationProperty.PLAY_SPEED_MODIFIER,
             (DynamicAnimation anim, LivingEntityPatch<?> patch, float speed, float prev, float elapsed) -> 1.5F
         );
+    }
+
+    @Override
+    public void modifyPose(DynamicAnimation animation, Pose pose, LivingEntityPatch<?> entitypatch, float time, float partialTicks) {
+        super.modifyPose(animation, pose, entitypatch, time, partialTicks);
+        if (this.lockToolRotation) {
+            JointTransform current = pose.orElseEmpty("Tool_R");
+            pose.putJointData("Tool_R", JointTransform.translationRotation(
+                new Vec3f(current.translation().x, current.translation().y, current.translation().z),
+                new Quaternionf(NEUTRAL_TOOL_ROTATION)
+            ));
+        }
     }
 
     @Override

@@ -87,7 +87,7 @@ public class Animations {
                 0.15f, 0.05f, 0.15f, 0.85f, ColliderPreset.TOOLS, bipedArmature.get().toolR, accessor, "biped/combat/axe_auto2", bipedArmature
         ));
         BIPED_BAYONET_THRUST = builder.nextAccessor("biped/combat/bayonet_thrust", (accessor) -> new GunMeleeAnimation(
-                0.10f, 0.05f, 0.15f, 0.75f, ColliderPreset.SPEAR, bipedArmature.get().toolR, accessor, "biped/combat/spear_dash", bipedArmature
+                0.10f, 0.25f, 0.50f, 0.85f, ColliderPreset.SPEAR, bipedArmature.get().toolR, accessor, "biped/combat/spear_dash", bipedArmature, true
         ));
     }
 }

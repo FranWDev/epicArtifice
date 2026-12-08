@@ -9,6 +9,12 @@ public interface ItemInHandRendererAccessor {
     @Accessor(value = "mainHandHeight")
     void setMainHandHeight(float height);
 
+    @Accessor(value = "oMainHandHeight")
+    void setOMainHandHeight(float height);
+
     @Accessor(value = "offHandHeight")
     void setOffHandHeight(float height);
+
+    @Accessor(value = "oOffHandHeight")
+    void setOOffHandHeight(float height);
 }
