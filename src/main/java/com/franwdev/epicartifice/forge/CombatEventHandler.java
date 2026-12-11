@@ -69,6 +69,8 @@ public class CombatEventHandler {
         });
     }
 
+    private static final float BASE_PLAYER_STAMINA = 15.0F;
+
     private static float getRequiredStamina(ShotProfile profile) {
         String registryName = BuiltInRegistries.ITEM.getKey(profile.itemStack().getItem()).toString();
         List<? extends String> overrides = EpicArtificeConfig.WEAPON_STAMINA_OVERRIDES.get();
@@ -86,6 +88,6 @@ public class CombatEventHandler {
 
         float baseRecoil = profile.peek(ShotComponents.CAMERA_RECOIL).magnitude();
         float recoilMultiplier = (float) profile.value(ShotComponents.CAMERA_RECOIL_MULTIPLIER);
-        return baseRecoil * recoilMultiplier * EpicArtificeConfig.STAMINA_MULTIPLIER.get().floatValue();
+        return (baseRecoil / 100.0F) * BASE_PLAYER_STAMINA * recoilMultiplier * EpicArtificeConfig.STAMINA_MULTIPLIER.get().floatValue();
     }
 }

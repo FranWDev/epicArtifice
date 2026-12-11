@@ -30,8 +30,8 @@ public class EpicArtificeConfig {
                 .define("enableStaminaReduction", true);
 
         STAMINA_MULTIPLIER = builder
-                .comment("Global multiplier for stamina consumed per shot (based on weapon recoil)")
-                .defineInRange("staminaMultiplier", 0.75, 0.0, 100.0);
+                .comment("Global multiplier for stamina consumed per shot (based on weapon recoil as a percentage of base 15.0 stamina)")
+                .defineInRange("staminaMultiplier", 1.0, 0.0, 100.0);
 
         WEAPON_STAMINA_OVERRIDES = builder
                 .comment("List to define fixed stamina consumption per specific weapon.",
