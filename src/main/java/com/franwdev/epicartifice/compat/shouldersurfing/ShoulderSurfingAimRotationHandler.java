@@ -6,7 +6,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -22,7 +21,7 @@ public class ShoulderSurfingAimRotationHandler {
             IShoulderSurfing ss = IShoulderSurfing.getInstance();
             if (ss != null && ss.getObjectPicker() != null) {
                 PickContext pickContext = new PickContext.Builder(camera).build();
-                HitResult hitResult = ss.getObjectPicker().pick(pickContext, 400.0, 1.0F, (Player) player);
+                HitResult hitResult = ss.getObjectPicker().pick(pickContext, 400.0, 1.0F, mc.gameMode);
                 if (hitResult != null && hitResult.getLocation() != null) {
                     return hitResult.getLocation();
                 }

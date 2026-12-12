@@ -6,11 +6,12 @@ import io.redspace.irons_artifice.item.GunItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import yesman.epicfight.api.animation.types.DynamicAnimation;
 import yesman.epicfight.api.animation.types.EntityState;
 import yesman.epicfight.api.client.animation.ClientAnimator;
@@ -22,13 +23,17 @@ import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerP
  * Detects when dodge/action ends (inaction() true -> false) and cleans up the reload layer if no longer reloading.
  */
 @OnlyIn(Dist.CLIENT)
-@EventBusSubscriber(modid = EpicArtifice.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = Bus.FORGE, value = Dist.CLIENT)
 public class ReloadAnimationCleaner {
 
     private static boolean wasInaction = false;
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event) {
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
 

@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[4,)"
+loaderVersion="[47,)"
 license="${mod_license}"
 
 [[mods]]
@@ -7,50 +7,49 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
-description="${mod_description}"
 logoFile="epicartifice.png"
-
-[[mixins]]
-config="epicartifice.mixins.json"
+description='''
+${mod_description}
+'''
 
 [[dependencies.${mod_id}]]
-    modId="neoforge"
-    type="required"
-    versionRange="[21.1.0,)"
+    modId="forge"
+    mandatory=true
+    versionRange="[47.3.0,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
-    type="required"
-    versionRange="[1.21.1,1.22)"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="epicfight"
-    type="required"
-    versionRange="[21.17.0,)"
+    mandatory=true
+    versionRange="[20.14.16,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="irons_artifice"
-    type="required"
-    versionRange="[1.21.1-1.0.0,)"
+    mandatory=true
+    versionRange="[1.20.1-1.0.0,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="irons_lib"
-    type="required"
-    versionRange="[1.21.1-2.2.0,)"
+    mandatory=true
+    versionRange="[1.20.1-2.2.0,)"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="geckolib"
-    type="required"
-    versionRange="[4.9.3,)"
+    mandatory=true
+    versionRange="[4.4,)"
     ordering="NONE"
     side="BOTH"

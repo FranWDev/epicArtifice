@@ -1,28 +1,25 @@
 package com.franwdev.epicartifice.forge.events;
 
+import com.franwdev.epicartifice.EpicArtifice;
 import io.redspace.irons_artifice.item.GunItem;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import yesman.epicfight.api.animation.LivingMotions;
-import yesman.epicfight.api.client.event.EpicFightClientEventHooks;
-import yesman.epicfight.api.client.event.types.entity.ModifyPlayerLivingMotionEvent;
+import yesman.epicfight.api.client.forgeevent.UpdatePlayerMotionEvent;
 
-@OnlyIn(Dist.CLIENT)
+@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = Bus.FORGE, value = Dist.CLIENT)
 public class AbstractClientPlayerPatchMixin {
 
-    public static void register() {
-        EpicFightClientEventHooks.Entity.MODIFY_PLAYER_LIVING_MOTION_COMPOSITE.registerEvent(
-                AbstractClientPlayerPatchMixin::onCompositeMotion,
-                "epicartifice_motion_composite",
-                -1000
-        );
-    }
-
-    public static void onCompositeMotion(ModifyPlayerLivingMotionEvent.CompositeLayer event) {
-        if (!(event.getPlayerPatch().getOriginal() instanceof AbstractClientPlayer player)) {
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onCompositeMotion(UpdatePlayerMotionEvent.CompositeLayer event) {
+        AbstractClientPlayer player = event.getPlayerPatch().getOriginal();
+        if (player == null) {
             return;
         }
         if (!event.getPlayerPatch().isEpicFightMode()) {

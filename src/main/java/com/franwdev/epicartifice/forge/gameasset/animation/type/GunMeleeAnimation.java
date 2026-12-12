@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import org.joml.Quaternionf;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.AnimationPlayer;
@@ -20,7 +22,7 @@ import yesman.epicfight.api.animation.LivingMotions;
 import yesman.epicfight.api.animation.Pose;
 import yesman.epicfight.api.animation.property.AnimationProperty.StaticAnimationProperty;
 import yesman.epicfight.api.animation.types.AttackAnimation;
-import yesman.epicfight.api.animation.types.ComboAttackAnimation;
+import yesman.epicfight.api.animation.types.BasicAttackAnimation;
 import yesman.epicfight.api.animation.types.DynamicAnimation;
 import yesman.epicfight.api.animation.types.EntityState;
 import yesman.epicfight.api.animation.types.StaticAnimation;
@@ -29,10 +31,9 @@ import yesman.epicfight.api.client.animation.ClientAnimator;
 import yesman.epicfight.api.collider.Collider;
 import yesman.epicfight.api.model.Armature;
 import yesman.epicfight.api.utils.math.Vec3f;
-import yesman.epicfight.api.utils.side.ClientOnly;
 import yesman.epicfight.world.capabilities.entitypatch.LivingEntityPatch;
 
-public class GunMeleeAnimation extends ComboAttackAnimation {
+public class GunMeleeAnimation extends BasicAttackAnimation {
 
     private static final Quaternionf NEUTRAL_TOOL_ROTATION = new Quaternionf(0.0F, 0.0F, 0.0F, 1.0F);
     protected final Joint joint;
@@ -67,7 +68,7 @@ public class GunMeleeAnimation extends ComboAttackAnimation {
         super(transitionTime, preDelay, contact, recovery, collider, joint, accessor, armature);
         this.joint = joint;
         this.lockToolRotation = lockToolRotation;
-        this.resourceLocation = ResourceLocation.fromNamespaceAndPath("epicfight", "animmodels/animations/" + clipPath + ".json");
+        this.resourceLocation = new ResourceLocation("epicfight", "animmodels/animations/" + clipPath + ".json");
         this.addProperty(
             StaticAnimationProperty.PLAY_SPEED_MODIFIER,
             (DynamicAnimation anim, LivingEntityPatch<?> patch, float speed, float prev, float elapsed) -> 1.5F
@@ -170,7 +171,7 @@ public class GunMeleeAnimation extends ComboAttackAnimation {
     }
 
     @Override
-    @ClientOnly
+    @OnlyIn(Dist.CLIENT)
     public void renderDebugging(
         PoseStack poseStack,
         MultiBufferSource buffer,

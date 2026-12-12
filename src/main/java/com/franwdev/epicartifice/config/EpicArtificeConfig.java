@@ -2,26 +2,26 @@ package com.franwdev.epicartifice.config;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
  * Configuration definitions for Epic Artifice, handling combat balancing and integration toggles.
  */
 public class EpicArtificeConfig {
-    public static final ModConfigSpec SPEC;
+    public static final ForgeConfigSpec SPEC;
 
-    public static final ModConfigSpec.BooleanValue ENABLE_STAMINA_REDUCTION;
-    public static final ModConfigSpec.DoubleValue STAMINA_MULTIPLIER;
-    public static final ModConfigSpec.ConfigValue<List<? extends String>> WEAPON_STAMINA_OVERRIDES;
-    public static final ModConfigSpec.BooleanValue DISABLE_LOCK_ON;
-    public static final ModConfigSpec.BooleanValue CANCEL_RELOAD_ON_ACTION;
-    public static final ModConfigSpec.BooleanValue CANCEL_AIM_ON_ACTION;
-    public static final ModConfigSpec.BooleanValue FORCE_CANCEL_AIM_WHILE_SPRINTING;
-    public static final ModConfigSpec.IntValue STAMINA_REGEN_DELAY;
-    public static final ModConfigSpec.BooleanValue ALLOW_GUNNER_CLOSE_MELEE;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_STAMINA_REDUCTION;
+    public static final ForgeConfigSpec.DoubleValue STAMINA_MULTIPLIER;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> WEAPON_STAMINA_OVERRIDES;
+    public static final ForgeConfigSpec.BooleanValue DISABLE_LOCK_ON;
+    public static final ForgeConfigSpec.BooleanValue CANCEL_RELOAD_ON_ACTION;
+    public static final ForgeConfigSpec.BooleanValue CANCEL_AIM_ON_ACTION;
+    public static final ForgeConfigSpec.BooleanValue FORCE_CANCEL_AIM_WHILE_SPRINTING;
+    public static final ForgeConfigSpec.IntValue STAMINA_REGEN_DELAY;
+    public static final ForgeConfigSpec.BooleanValue ALLOW_GUNNER_CLOSE_MELEE;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
         builder.push("Combat Mechanics");
 

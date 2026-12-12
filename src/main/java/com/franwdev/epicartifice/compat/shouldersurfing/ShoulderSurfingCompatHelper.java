@@ -7,7 +7,7 @@ import io.redspace.irons_artifice.item.GunItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 public class ShoulderSurfingCompatHelper {
     public static final String SHOULDER_SURFING_MODID = "shouldersurfing";

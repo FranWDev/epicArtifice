@@ -4,12 +4,10 @@ import io.redspace.irons_artifice.gun.ArmPoseKind;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.ironslib.kinetic_weapon.AttackRange;
 import io.redspace.ironslib.kinetic_weapon.KineticWeapon;
-import io.redspace.ironslib.registry.IronsLibRegistries;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -20,7 +18,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
@@ -37,8 +34,9 @@ public class GunMeleeHelper {
     private static final Map<Integer, Collider> COLLIDER_CACHE = new ConcurrentHashMap<>();
 
     public static float getEffectiveMeleeReach(LivingEntity entity, ItemStack heldItem) {
-        if (heldItem.has(IronsLibRegistries.ComponentRegistry.ATTACK_RANGE.get())) {
-            return AttackRange.of(entity, heldItem).maxReach();
+        AttackRange attackRange = AttackRange.get(heldItem);
+        if (attackRange != null) {
+            return attackRange.maxReach();
         }
         float reach = BASE_GUN_MELEE_REACH;
         if (KineticWeapon.has(heldItem)) {
@@ -77,7 +75,7 @@ public class GunMeleeHelper {
 
         float baseDamage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
         DamageSource damageSource = player.serverLevel().damageSources().playerAttack(player);
-        float enchantmentDamage = EnchantmentHelper.modifyDamage(player.serverLevel(), heldItem, target, damageSource, 0.0F);
+        float enchantmentDamage = EnchantmentHelper.getDamageBonus(heldItem, target.getMobType());
 
         KineticWeapon kineticWeapon = KineticWeapon.get(heldItem);
         boolean hasBayonet = kineticWeapon != null;
@@ -119,29 +117,19 @@ public class GunMeleeHelper {
 
     public static void damageWeapon(ServerPlayer player, ItemStack heldItem) {
         if (heldItem != null && !heldItem.isEmpty() && heldItem.isDamageableItem()) {
-            heldItem.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+            heldItem.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(EquipmentSlot.MAINHAND));
         }
     }
 
     private static void applySpecialEnchantments(ItemStack gunStack, LivingEntity target) {
-        int fireAspectLevel = getEnchantmentLevel(gunStack, Enchantments.FIRE_ASPECT);
+        int fireAspectLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.FIRE_ASPECT, gunStack);
         if (fireAspectLevel > 0) {
-            target.igniteForSeconds(fireAspectLevel * 4);
+            target.setSecondsOnFire(fireAspectLevel * 4);
         }
     }
 
-    private static int getEnchantmentLevel(ItemStack stack, ResourceKey<Enchantment> enchantment) {
-        int[] level = {0};
-        EnchantmentHelper.runIterationOnItem(stack, (holder, enchantmentLevel) -> {
-            if (holder.is(enchantment)) {
-                level[0] = Math.max(level[0], enchantmentLevel);
-            }
-        });
-        return level[0];
-    }
-
     private static void applyKnockback(Player player, LivingEntity target, ItemStack stack, boolean hasBayonet) {
-        int knockbackLevel = getEnchantmentLevel(stack, Enchantments.KNOCKBACK);
+        int knockbackLevel = EnchantmentHelper.getItemEnchantmentLevel(Enchantments.KNOCKBACK, stack);
         float baseKnockback = hasBayonet ? 0.6F : 0.4F;
         Vec3 direction = target.position().subtract(player.position()).normalize();
         target.knockback(baseKnockback + (knockbackLevel * 0.5F), -direction.x(), -direction.z());

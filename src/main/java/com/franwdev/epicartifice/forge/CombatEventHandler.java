@@ -7,10 +7,12 @@ import io.redspace.irons_artifice.api.GunShootEvent;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import java.util.List;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.minecraftforge.registries.ForgeRegistries;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
@@ -19,8 +21,10 @@ import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
  * Synchronizes combat mechanics between Epic Fight and Iron's Arms 'n Artifice,
  * managing stamina checks and consumption during weapon use.
  */
-@EventBusSubscriber(modid = EpicArtifice.MOD_ID)
+@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = Bus.FORGE)
 public class CombatEventHandler {
+
+    private static final float BASE_PLAYER_STAMINA = 15.0F;
 
     @SubscribeEvent
     public static void onGunAboutToShoot(GunAboutToShootEvent event) {
@@ -39,11 +43,10 @@ public class CombatEventHandler {
             return;
         }
 
-        EpicFightCapabilities.getUnparameterizedEntityPatch(player, PlayerPatch.class).ifPresent(playerPatch -> {
-            if (!playerPatch.hasStamina(requiredStamina)) {
-                event.setCanceled(true);
-            }
-        });
+        PlayerPatch<?> playerPatch = EpicFightCapabilities.getEntityPatch(player, PlayerPatch.class);
+        if (playerPatch != null && !playerPatch.hasStamina(requiredStamina)) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent
@@ -63,16 +66,16 @@ public class CombatEventHandler {
             return;
         }
 
-        EpicFightCapabilities.getUnparameterizedEntityPatch(player, ServerPlayerPatch.class).ifPresent(serverPlayerPatch -> {
+        ServerPlayerPatch serverPlayerPatch = EpicFightCapabilities.getEntityPatch(player, ServerPlayerPatch.class);
+        if (serverPlayerPatch != null) {
             serverPlayerPatch.setStamina(Math.max(0.0F, serverPlayerPatch.getStamina() - requiredStamina));
             serverPlayerPatch.setStaminaRegenAwaitTicks(EpicArtificeConfig.STAMINA_REGEN_DELAY.get());
-        });
+        }
     }
 
-    private static final float BASE_PLAYER_STAMINA = 15.0F;
-
     private static float getRequiredStamina(ShotProfile profile) {
-        String registryName = BuiltInRegistries.ITEM.getKey(profile.itemStack().getItem()).toString();
+        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(profile.itemStack().getItem());
+        String registryName = itemId != null ? itemId.toString() : "";
         List<? extends String> overrides = EpicArtificeConfig.WEAPON_STAMINA_OVERRIDES.get();
 
         for (String override : overrides) {

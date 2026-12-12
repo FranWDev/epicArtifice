@@ -6,14 +6,14 @@ import io.redspace.irons_artifice.item.GunItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import yesman.epicfight.client.ClientEngine;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch;
 
@@ -21,8 +21,7 @@ import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerP
  * Client-side balance layer between Epic Fight and Iron's Arms 'n Artifice.
  * Centralizes movement-based restriction logic for aiming and reloading.
  */
-@OnlyIn(Dist.CLIENT)
-@EventBusSubscriber(modid = EpicArtifice.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = Bus.FORGE, value = Dist.CLIENT)
 public class BalanceHandler {
 
     private static int inActionTicks = 0;
@@ -97,21 +96,28 @@ public class BalanceHandler {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onClientTickPre(ClientTickEvent.Pre event) {
-        LocalPlayer player = Minecraft.getInstance().player;
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
         if (player == null) {
             return;
         }
 
-        boolean restricted = shouldBeRestricted(player);
-        if (restricted) {
-            restrictionCooldown = 1;
-        } else if (restrictionCooldown > 0) {
-            restrictionCooldown--;
-            restricted = true;
-        }
+        if (event.phase == TickEvent.Phase.START) {
+            boolean restricted = shouldBeRestricted(player);
+            if (restricted) {
+                restrictionCooldown = 1;
+            } else if (restrictionCooldown > 0) {
+                restrictionCooldown--;
+                restricted = true;
+            }
 
-        currentTickRestricted = restricted;
+            currentTickRestricted = restricted;
+        } else if (event.phase == TickEvent.Phase.END) {
+            if (isAimingOrCharging(player) && (shouldBlockAiming(player) || restrictionCooldown > 0)) {
+                stopGunUse(mc, player);
+            }
+        }
     }
 
     private static boolean isAimingOrCharging(LocalPlayer player) {
@@ -155,19 +161,6 @@ public class BalanceHandler {
         }
         if (shouldBlockAiming(player) || isCurrentlyRestricted()) {
             event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onClientTickPost(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null) {
-            return;
-        }
-
-        if (isAimingOrCharging(player) && (shouldBlockAiming(player) || restrictionCooldown > 0)) {
-            stopGunUse(mc, player);
         }
     }
 }

@@ -5,12 +5,13 @@ import com.franwdev.epicartifice.network.GunMeleeAttackPayload;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import yesman.epicfight.api.animation.LivingMotion;
 
-@EventBusSubscriber(modid = EpicArtifice.MOD_ID)
+@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = Bus.FORGE)
 public class PlayerHandler {
     private static final Map<UUID, LivingMotion> preLivingMotions = new HashMap<>();
 

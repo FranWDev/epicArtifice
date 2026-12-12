@@ -6,7 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,7 +17,7 @@ import yesman.epicfight.client.ClientEngine;
 import yesman.epicfight.client.events.engine.RenderEngine;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch;
 
-@Mixin(value = RenderEngine.class, remap = false)
+@Mixin(value = RenderEngine.Events.class, remap = false)
 public abstract class RenderEngineMixin {
 
     @Unique
@@ -29,8 +29,8 @@ public abstract class RenderEngineMixin {
     @Unique
     private static long epicartifice$drawStartMs = 0L;
 
-    @Inject(method = "epicfight$renderHand(Lnet/neoforged/neoforge/client/event/RenderHandEvent;)V", at = @At("HEAD"), cancellable = true)
-    private void epicartifice$skipFirstPersonOverride(RenderHandEvent event, CallbackInfo ci) {
+    @Inject(method = "renderHand", at = @At("HEAD"), cancellable = true)
+    private static void epicartifice$skipFirstPersonOverride(RenderHandEvent event, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;

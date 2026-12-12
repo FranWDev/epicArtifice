@@ -1,51 +1,68 @@
 package com.franwdev.epicartifice.network;
 
+import com.franwdev.epicartifice.forge.gameasset.animation.type.GunMeleeAnimation;
 import com.franwdev.epicartifice.EpicArtifice;
 import com.franwdev.epicartifice.forge.gameasset.animation.Animations;
-import com.franwdev.epicartifice.forge.gameasset.animation.type.GunMeleeAnimation;
-import io.netty.buffer.ByteBuf;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.ironslib.kinetic_weapon.KineticWeapon;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import java.util.function.Supplier;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.simple.SimpleChannel;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
 
-public record GunMeleeAttackPayload() implements CustomPacketPayload {
+public class GunMeleeAttackPayload {
 
-    public static final GunMeleeAttackPayload INSTANCE = new GunMeleeAttackPayload();
-    public static final Type<GunMeleeAttackPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath(EpicArtifice.MOD_ID, "gun_melee_attack")
+    private static final String PROTOCOL_VERSION = "1";
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
+            new ResourceLocation(EpicArtifice.MOD_ID, "main"),
+            () -> PROTOCOL_VERSION,
+            PROTOCOL_VERSION::equals,
+            PROTOCOL_VERSION::equals
     );
-    public static final StreamCodec<ByteBuf, GunMeleeAttackPayload> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
     private static final long STANDARD_COOLDOWN_MS = 700L;
     private static final long BAYONET_COOLDOWN_MS = 500L;
     private static final Map<UUID, Long> LAST_MELEE_TIME = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> COMBO_TOGGLE = new ConcurrentHashMap<>();
 
-    @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public static void register() {
+        CHANNEL.messageBuilder(GunMeleeAttackPayload.class, 0, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(GunMeleeAttackPayload::encode)
+                .decoder(GunMeleeAttackPayload::decode)
+                .consumerMainThread(GunMeleeAttackPayload::handleServer)
+                .add();
     }
 
-    public static void handleServer(GunMeleeAttackPayload payload, IPayloadContext context) {
+    public static void sendToServer() {
+        CHANNEL.sendToServer(new GunMeleeAttackPayload());
+    }
+
+    public static void encode(GunMeleeAttackPayload msg, FriendlyByteBuf buf) {
+    }
+
+    public static GunMeleeAttackPayload decode(FriendlyByteBuf buf) {
+        return new GunMeleeAttackPayload();
+    }
+
+    public static void handleServer(GunMeleeAttackPayload payload, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
-                return;
-            }
-            if (!player.isAlive() || player.isSpectator()) {
+            ServerPlayer player = context.getSender();
+            if (player == null || !player.isAlive() || player.isSpectator()) {
                 return;
             }
 
@@ -98,6 +115,7 @@ public record GunMeleeAttackPayload() implements CustomPacketPayload {
 
             patch.playAnimationSynchronized(anim, 0.15F);
         });
+        context.setPacketHandled(true);
     }
 
     public static void clearPlayerState(UUID playerId) {

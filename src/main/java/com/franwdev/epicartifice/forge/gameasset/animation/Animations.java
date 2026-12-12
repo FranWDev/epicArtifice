@@ -5,8 +5,9 @@ import com.franwdev.epicartifice.forge.gameasset.animation.type.GunAimAnimation;
 import com.franwdev.epicartifice.forge.gameasset.animation.type.GunMeleeAnimation;
 import com.franwdev.epicartifice.forge.gameasset.animation.type.GunMoveAnimation;
 import com.franwdev.epicartifice.forge.gameasset.animation.type.LockedAnimation;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.AnimationManager.AnimationBuilder;
 import yesman.epicfight.api.animation.AnimationManager.AnimationRegistryEvent;
@@ -15,7 +16,7 @@ import yesman.epicfight.gameasset.Armatures;
 import yesman.epicfight.gameasset.ColliderPreset;
 import yesman.epicfight.model.armature.HumanoidArmature;
 
-@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = EpicArtifice.MOD_ID, bus = Bus.MOD)
 public class Animations {
 
     public static AnimationAccessor<GunAimAnimation> BIPED_HOLD_PISTOL;

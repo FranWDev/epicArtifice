@@ -3,7 +3,7 @@
   "plugin": "com.franwdev.epicartifice.mixins.EpicArtificeMixinPlugin",
   "minVersion": "0.8",
   "package": "com.franwdev.epicartifice.mixins.iaa",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
     "CapabilityItemMixin",
     "AnimatedAttackGoalMixin",

@@ -1,9 +1,9 @@
 # Epic Artifice: Epic Fight x Iron's Arms 'n Artifice
 
-![NeoForge](https://img.shields.io/badge/NeoForge-1.21.1-blue)
+![Forge](https://img.shields.io/badge/Forge-1.20.1-blue)
 ![License](https://img.shields.io/badge/License-GPLv3-green)
 
-**Epic Artifice** acts as a bridge between **Epic Fight** and **Iron's Arms 'n Artifice**, bringing firearm compatibility, a hybrid animation system, and combat balancing mechanics to Minecraft 1.21.1 on NeoForge.
+**Epic Artifice** acts as a bridge between **Epic Fight** and **Iron's Arms 'n Artifice**, bringing firearm compatibility, a hybrid animation system, and combat balancing mechanics to Minecraft 1.20.1 on Forge.
 
 ## Key Features
 
@@ -20,16 +20,16 @@ Firearms are integrated into the stamina, movement, and melee systems:
   - **Sprinting:** You can shoot and charge with a bayonet, but **cannot scope or reload**.
   - **Jumping:** You **cannot shoot or scope**.
   - **Dodging/Rolling:** All actions (**shooting, scoping, and reloading**) are blocked.
-- **Mob & Camera Support:** Armed mobs (including gunslingers, illificers, skeletons, drowned, and illagers) use Epic Fight firearm animations, with optional **Shoulder Surfing Reloaded** aiming alignment.
+- **Mob & Camera Support:** Armed mobs (skeletons, drowned, and illagers) use Epic Fight firearm animations, with optional **Shoulder Surfing Reloaded** aiming alignment.
 - **Full Customization:** Balancing rules and per-weapon stamina overrides can be tweaked or disabled via the mod's configuration file.
 
 ## Tested Versions
 The mod has been built for the following versions:
-- **Minecraft:** 1.21.1
-- **NeoForge:** 21.1.219
-- **Epic Fight:** 21.17.0+
-- **Iron's Arms 'n Artifice:** 1.21.1
-- **GeckoLib:** 4.9.3+
+- **Minecraft:** 1.20.1
+- **Forge:** 47.3.0
+- **Epic Fight:** 20.14.16+
+- **Iron's Arms 'n Artifice:** 1.20.1
+- **GeckoLib:** 4.4+
 
 ## Contributing
 Contributions are welcome! Whether it's reporting bugs, suggesting features, or submitting Pull Requests, your help is appreciated.

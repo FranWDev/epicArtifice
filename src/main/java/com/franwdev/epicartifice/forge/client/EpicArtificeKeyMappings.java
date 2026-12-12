@@ -6,10 +6,9 @@ import io.redspace.irons_artifice.item.GunItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 import yesman.epicfight.client.ClientEngine;
 import yesman.epicfight.client.world.capabilites.entitypatch.player.LocalPlayerPatch;
@@ -43,7 +42,7 @@ public class EpicArtificeKeyMappings {
             if (patch == null || !patch.isEpicFightMode() || patch.getEntityState().inaction()) {
                 continue;
             }
-            PacketDistributor.sendToServer(GunMeleeAttackPayload.INSTANCE);
+            GunMeleeAttackPayload.sendToServer();
         }
     }
 }

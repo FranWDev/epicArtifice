@@ -23,7 +23,8 @@ public class RenderItemBaseEntityTrackerMixin {
         at = @At("HEAD")
     )
     private void epicartifice$captureEpicFightEntity(ItemStack stack, LivingEntityPatch<?> entitypatch, InteractionHand hand, OpenMatrix4f[] poses, MultiBufferSource buffer, PoseStack poseStack, int packedLight, float partialTicks, CallbackInfo ci) {
-        if (entitypatch != null && entitypatch.getOriginal() instanceof LivingEntity living) {
+        if (entitypatch != null && entitypatch.getOriginal() != null) {
+            LivingEntity living = entitypatch.getOriginal();
             RenderContextHolder.setRenderingEntity(living);
             HeldItemRenderContext.push(living);
         }
@@ -34,7 +35,7 @@ public class RenderItemBaseEntityTrackerMixin {
         at = @At("RETURN")
     )
     private void epicartifice$clearEpicFightEntity(ItemStack stack, LivingEntityPatch<?> entitypatch, InteractionHand hand, OpenMatrix4f[] poses, MultiBufferSource buffer, PoseStack poseStack, int packedLight, float partialTicks, CallbackInfo ci) {
-        if (entitypatch != null && entitypatch.getOriginal() instanceof LivingEntity) {
+        if (entitypatch != null && entitypatch.getOriginal() != null) {
             HeldItemRenderContext.pop();
         }
         RenderContextHolder.clear();
